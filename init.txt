@@ -1,0 +1,18 @@
+docker exec --workdir /opt/kafka/bin/ -it kafka ./kafka-topics.sh --create \
+  --bootstrap-server localhost:9092 \
+  --replication-factor 1 \
+  --partitions 1 \
+  --topic transactions
+
+
+ create an virtual env with python 3.13
+
+  pip install -r requirements.txt
+
+run csv_to_kafka.py
+
+verify:
+docker exec --workdir /opt/kafka/bin/ -it kafka ./kafka-console-consumer.sh\
+  --bootstrap-server localhost:9092 \
+  --topic transactions \
+  --from-beginning

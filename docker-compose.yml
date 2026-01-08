@@ -1,14 +1,39 @@
 version: "3.7"
 
 services:
+  kafka:
+    image: apache/kafka:latest
+    container_name: kafka
+    ports:
+      - "9092:9092"  # Client access
+      - "9093:9093"  # Controller (internal)
+    environment:
+      KAFKA_NODE_ID: 0
+      KAFKA_PROCESS_ROLES: controller,broker
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 0@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+    volumes:
+      - kafka_:/opt/kafka/data
+
   jobmanager:
     image: apache/flink:latest
     container_name: flink-jobmanager
     ports:
-      - "8081:8081"        # Flink Web UI
+      - "8081:8081"
     environment:
       - JOB_MANAGER_RPC_ADDRESS=jobmanager
     command: jobmanager
+    depends_on:
+      - kafka
+    volumes:
+      - flink_:/opt/flink/usrlib
 
   taskmanager:
     image: apache/flink:latest
@@ -18,5 +43,7 @@ services:
     environment:
       - JOB_MANAGER_RPC_ADDRESS=jobmanager
     command: taskmanager
-    deploy:
-      replicas: 1
+
+volumes:
+  kafka_:
+  flink_:
